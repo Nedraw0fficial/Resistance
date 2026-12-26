@@ -6,6 +6,7 @@ INFECTED_SENSITIVE = "infected_sensitive"
 INFECTED_RESISTANT = "infected_resistant"
 RECOVERED = "recovered"
 
+
 class Patient:
 
     def __init__(self, patient_id):
@@ -19,20 +20,20 @@ class Patient:
 
     def infect(self, resistant=False):
         if self.state == HEALTHY:
-            if resistant: self.state = INFECTED_RESISTANT
-            else: self.state = INFECTED_SENSITIVE
+            if resistant:
+                self.state = INFECTED_RESISTANT
+            else:
+                self.state = INFECTED_SENSITIVE
             return True
-        else:
-            return False
+        return False
 
     def recover(self):
         if self.state == INFECTED_SENSITIVE:
             self.state = RECOVERED
             self.days_infected = 0
             return True
-        else:
-            return False
+        return False
 
     def next_day(self):
-        if self.state == INFECTED_RESISTANT or self.state == INFECTED_SENSITIVE:
-            self.days_infected+=1
+        if self.is_infected():
+            self.days_infected += 1
