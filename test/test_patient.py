@@ -12,33 +12,39 @@ from patient import Patient, HEALTHY, INFECTED_SENSITIVE, INFECTED_RESISTANT, RE
 
 
 class TestPatient(unittest.TestCase):
+
     def test_starting_state(self):
         p = Patient(1)
         self.assertEqual(p.state, HEALTHY)
         self.assertFalse(p.is_infected())
         self.assertEqual(p.days_infected, 0)
+
     def test_patient_infection(self):
         p = Patient(1)
         self.assertTrue(p.infect())
         self.assertTrue(p.is_infected())
         self.assertEqual(p.state, INFECTED_SENSITIVE)
+
     def test_patient_infection_again(self):
         p = Patient(1)
         p.infect()
         self.assertFalse(p.infect())
         self.assertEqual(p.state, INFECTED_SENSITIVE)
+
     def test_recover_on_sensitive_patient(self):
         p = Patient(1)
         p.infect(False)
         self.assertTrue(p.recover())
         self.assertFalse(p.is_infected())
         self.assertEqual(p.state, RECOVERED)
+
     def test_recover_on_resistant_patient(self):
         p = Patient(1)
         p.infect(True)
         self.assertFalse(p.recover())
         self.assertTrue(p.is_infected())
         self.assertEqual(p.state, INFECTED_RESISTANT)
+        
     def test_days_infected_increase(self):
         p = Patient(1)
         p.next_day()
@@ -49,7 +55,19 @@ class TestPatient(unittest.TestCase):
         self.assertEqual(p.days_infected, 1)
         self.assertTrue(p.is_infected())
 
+    def test_days_infected_reset_after_recover(self):
+        p = Patient(1)
+        p.infect()
+        p.next_day()
+        p.recover()
+        self.assertEqual(p.days_infected, 0)
 
+    def test_next_day_on_recovered_patient(self):
+        p = Patient(1)
+        p.infect()
+        p.recover()
+        p.next_day()
+        self.assertEqual(p.days_infected, 0)
 
 if __name__ == "__main__":
     unittest.main()
