@@ -41,10 +41,14 @@ class TestWard(unittest.TestCase):
         self.assertEqual(self.ward.infected_ids(), [1, 3])
 
     def test_value_errors(self):
-        self.assertRaises(ValueError, self.ward.add_patient(1))
-        self.assertRaises(ValueError, self.ward.add_contact(1, 4))
-        self.assertRaises(ValueError, self.ward.add_patient(2, 2))
-        self.assertRaises(ValueError, self.ward.get_contacts(5))
+        with self.assertRaises(ValueError):
+            self.ward.add_patient(1)
+        with self.assertRaises(ValueError):
+            self.ward.add_contact(1, 4)
+        with self.assertRaises(ValueError):
+            self.ward.add_contact(2, 2)
+        with self.assertRaises(ValueError):
+            self.ward.get_contacts(5)
 
 
 if __name__ == "__main__":
