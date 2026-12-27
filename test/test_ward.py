@@ -8,7 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "sources"))
 
-from ward import Ward, HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
+from ward import Ward
+from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
 
 
 class TestWard(unittest.TestCase):
@@ -34,8 +35,17 @@ class TestWard(unittest.TestCase):
         self.assertEqual(self.ward.get_contacts(1), [2, 3])
 
     def test_infected_ids(self):
+        self.ward.patients[3].infect()
+        self.assertEqual(self.ward.infected_ids(), [3])
         self.ward.patients[1].infect()
-        self.assertEqual(self.ward.infected_ids(), [1])
+        self.assertEqual(self.ward.infected_ids(), [1, 3])
+
+    def test_value_errors(self):
+        self.assertRaises(ValueError, self.ward.add_patient(1))
+        self.assertRaises(ValueError, self.ward.add_contact(1, 4))
+        self.assertRaises(ValueError, self.ward.add_patient(2, 2))
+        self.assertRaises(ValueError, self.ward.get_contacts(5))
+
 
 if __name__ == "__main__":
     unittest.main()
