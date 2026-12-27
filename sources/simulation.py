@@ -2,7 +2,8 @@
 #Auteurs : Louison GOULARD
 
 import random
-from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
+from patient import HEALTHY, INFECTED_RESISTANT
+
 
 class Simulation:
 
@@ -16,7 +17,7 @@ class Simulation:
         new_infections = {}
         for p in self.ward.infected_ids():
             src_patient = self.ward.patients[p]
-            if src_patient.isolated: 
+            if src_patient.isolated:
                 continue
             for c in self.ward.get_contacts(p):
                 contact_patient = self.ward.patients[c]
@@ -36,5 +37,3 @@ class Simulation:
         newly_infected = self.spread()
         self.day += 1
         return newly_infected
-        
-                            
