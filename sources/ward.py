@@ -1,0 +1,33 @@
+#Projet : Résistance
+#Auteurs : Louison GOULARD
+
+from patient import Patient
+
+
+class Ward:
+
+    def __init__(self):
+        self.patients = {}
+        self.contacts = {}
+
+    def add_patient(self, patient_id):
+        if patient_id in self.patients:
+            raise ValueError(f"Patient with ID {patient_id} already taken")
+        self.patients[patient_id] = Patient(patient_id)
+        self.contacts[patient_id] = set()
+        return self.patients[patient_id]
+
+    def add_contact(self, id_a, id_b):
+        if id_a not in self.patients or id_b not in self.patients:
+            raise ValueError(f"Unknown patient: {id_a} or {id_b}")
+        if id_a == id_b:
+            raise ValueError("Cannot put a patient in contact with himself!")
+        self.contacts[id_a].add(id_b)
+        self.contacts[id_b].add(id_a)
+
+    def get_contacts(self, patient_id):
+        if patient_id not in self.patients:
+            raise ValueError(f"Patient with ID {patient_id} does not exist")
+        return sorted(self.contacts[patient_id])
+
+    
