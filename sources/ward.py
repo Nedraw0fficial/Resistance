@@ -1,7 +1,7 @@
 #Projet : Résistance
 #Auteurs : Louison GOULARD
 
-from patient import Patient
+from patient import Patient, HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
 
 
 class Ward:
@@ -30,4 +30,15 @@ class Ward:
             raise ValueError(f"Patient with ID {patient_id} does not exist")
         return sorted(self.contacts[patient_id])
 
-    
+    def count_by_state(self):
+        counts = {HEALTHY:0, INFECTED_RESISTANT:0, INFECTED_SENSITIVE:0, RECOVERED:0}
+        for p in self.patients.values():
+            counts[p.state] += 1
+        return counts
+
+    def infected_ids(self):
+        infected = []
+        for p in self.patients.values():
+            if p.is_infected():
+                infected.append(p.patient_id)
+        return sorted(infected)
