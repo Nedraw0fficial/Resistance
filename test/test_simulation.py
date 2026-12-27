@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "sources"))
 
-from simulation import Simulation
+from simulation import Simulation, TREAT_CURED, TREAT_MUTATED, TREAT_WASTED, TREAT_REFUSED
 from ward import Ward
 from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
 
@@ -137,6 +137,113 @@ class TestSimulation(unittest.TestCase):
 
     def test_different_seeds_give_different_simulations(self):
         self.assertNotEqual(run_ring(42, 8), run_ring(7, 8))
+
+
+class TestTreat(unittest.TestCase):
+
+    def setUp(self):
+        self.ward = Ward()
+        for patient_id in range(1, 4):
+            self.ward.add_patient(patient_id)
+
+    def make_simulation(self, mutation_probability, stock=10, seed=0):
+        return Simulation(
+            self.ward,
+            seed=seed,
+            antibiotic_stock=stock,
+            mutation_probability=mutation_probability,
+        )
+
+    def test_default_values(self):
+        simulation = Simulation(self.ward)
+        self.assertEqual(simulation.antibiotic_stock, 10)
+        self.assertEqual(simulation.mutation_probability, 0.2)
+
+    def test_cure_sensitive_patient(self):
+        self.ward.patients[1].infect()
+        simulation = self.make_simulation(0.0)
+        self.assertEqual(simulation.treat(1), TREAT_CURED)
+        self.assertEqual(self.ward.patients[1].state, RECOVERED)
+        self.assertEqual(simulation.antibiotic_stock, 9)
+
+    def test_mutation_makes_patient_resistant(self):
+        self.ward.patients[1].infect()
+        simulation = self.make_simulation(1.0)
+        self.assertEqual(simulation.treat(1), TREAT_MUTATED)
+        self.assertEqual(self.ward.patients[1].state, INFECTED_RESISTANT)
+        self.assertEqual(simulation.antibiotic_stock, 9)
+
+    def test_treating_resistant_patient_is_wasted(self):
+        self.ward.patients[1].infect(resistant=True)
+        simulation = self.make_simulation(0.0)
+        self.assertEqual(simulation.treat(1), TREAT_WASTED)
+        self.assertEqual(self.ward.patients[1].state, INFECTED_RESISTANT)
+        self.assertEqual(simulation.antibiotic_stock, 9)
+
+    def test_healthy_patient_refused(self):
+        simulation = self.make_simulation(0.0)
+        self.assertEqual(simulation.treat(1), TREAT_REFUSED)
+        self.assertEqual(self.ward.patients[1].state, HEALTHY)
+        self.assertEqual(simulation.antibiotic_stock, 10)
+
+    def test_recovered_patient_refused(self):
+        self.ward.patients[1].infect()
+        self.ward.patients[1].recover()
+        simulation = self.make_simulation(0.0)
+        self.assertEqual(simulation.treat(1), TREAT_REFUSED)
+        self.assertEqual(self.ward.patients[1].state, RECOVERED)
+        self.assertEqual(simulation.antibiotic_stock, 10)
+
+    def test_empty_stock_refused(self):
+        self.ward.patients[1].infect()
+        simulation = self.make_simulation(0.0, stock=0)
+        self.assertEqual(simulation.treat(1), TREAT_REFUSED)
+        self.assertEqual(self.ward.patients[1].state, INFECTED_SENSITIVE)
+        self.assertEqual(simulation.antibiotic_stock, 0)
+
+    def test_stock_runs_out(self):
+        for patient_id in (1, 2, 3):
+            self.ward.patients[patient_id].infect()
+        simulation = self.make_simulation(0.0, stock=2)
+        self.assertEqual(simulation.treat(1), TREAT_CURED)
+        self.assertEqual(simulation.treat(2), TREAT_CURED)
+        self.assertEqual(simulation.treat(3), TREAT_REFUSED)
+        self.assertEqual(self.ward.patients[3].state, INFECTED_SENSITIVE)
+        self.assertEqual(simulation.antibiotic_stock, 0)
+
+    def test_unknown_patient_raises(self):
+        simulation = self.make_simulation(0.0)
+        with self.assertRaises(ValueError):
+            simulation.treat(99)
+
+    def test_refused_and_wasted_do_not_use_the_rng(self):
+        self.ward.patients[2].infect(resistant=True)
+        simulation = self.make_simulation(0.5, seed=7)
+        reference = Simulation(Ward(), seed=7)
+        simulation.treat(1)
+        simulation.treat(2)
+        self.assertEqual(simulation.rng.random(), reference.rng.random())
+
+    def test_sensitive_treatment_uses_one_roll(self):
+        self.ward.patients[1].infect()
+        simulation = self.make_simulation(0.5, seed=7)
+        reference = Simulation(Ward(), seed=7)
+        reference.rng.random()
+        simulation.treat(1)
+        self.assertEqual(simulation.rng.random(), reference.rng.random())
+
+    def test_same_seed_same_outcomes(self):
+        outcomes = []
+        for _ in range(2):
+            ward = Ward()
+            for patient_id in range(1, 21):
+                ward.add_patient(patient_id)
+                ward.patients[patient_id].infect()
+            simulation = Simulation(ward, seed=3, antibiotic_stock=20, mutation_probability=0.5)
+            outcomes.append([simulation.treat(patient_id) for patient_id in range(1, 21)])
+        self.assertEqual(outcomes[0], outcomes[1])
+        self.assertIn(TREAT_MUTATED, outcomes[0])
+        self.assertIn(TREAT_CURED, outcomes[0])
 
 
 if __name__ == "__main__":
