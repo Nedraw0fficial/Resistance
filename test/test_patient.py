@@ -69,5 +69,38 @@ class TestPatient(unittest.TestCase):
         p.next_day()
         self.assertEqual(p.days_infected, 0)
 
+    def test_become_resistant_from_sensitive(self):
+        p = Patient(1)
+        p.infect()
+        self.assertTrue(p.become_resistant())
+        self.assertEqual(p.state, INFECTED_RESISTANT)
+        self.assertTrue(p.is_infected())
+
+    def test_become_resistant_keeps_days_infected(self):
+        p = Patient(1)
+        p.infect()
+        p.next_day()
+        p.next_day()
+        p.become_resistant()
+        self.assertEqual(p.days_infected, 2)
+
+    def test_become_resistant_refused_when_healthy(self):
+        p = Patient(1)
+        self.assertFalse(p.become_resistant())
+        self.assertEqual(p.state, HEALTHY)
+
+    def test_become_resistant_refused_when_already_resistant(self):
+        p = Patient(1)
+        p.infect(resistant=True)
+        self.assertFalse(p.become_resistant())
+        self.assertEqual(p.state, INFECTED_RESISTANT)
+
+    def test_become_resistant_refused_when_recovered(self):
+        p = Patient(1)
+        p.infect()
+        p.recover()
+        self.assertFalse(p.become_resistant())
+        self.assertEqual(p.state, RECOVERED)
+
 if __name__ == "__main__":
     unittest.main()
