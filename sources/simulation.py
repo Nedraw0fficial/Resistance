@@ -12,11 +12,12 @@ TREAT_REFUSED = "refused"
 
 class Simulation:
 
-    def __init__(self, ward, seed=0, spread_probability=0.3, antibiotic_stock=10, mutation_probability=0.2):
+    def __init__(self, ward, seed=0, spread_probability=0.3, antibiotic_stock=10, mutation_probability=0.2, isolation_capacity=3):
         self.ward = ward
         self.spread_probability = spread_probability
         self.mutation_probability = mutation_probability
         self.antibiotic_stock = antibiotic_stock
+        self.isolation_capacity = isolation_capacity
         self.day = 0
         self.rng = random.Random(seed)
 
@@ -54,6 +55,31 @@ class Simulation:
             else:
                 patient.recover()
                 return TREAT_CURED
+
+    def isolate(self, patient_id):
+        if patient_id not in self.ward.patients:
+            raise ValueError(f"Patient with ID {patient_id} doesn't exist")
+        patient = self.ward.patients[patient_id]
+        if patient.isolated:
+            return False
+        capacity = self.isolation_capacity
+        for p in self.ward.patients.values():
+            if p.isolated:
+                capacity -= 1
+        if capacity <= 0:
+            return False
+        patient.isolated = True
+        return True
+
+    def release(self, patient_id):
+        if patient_id not in self.ward.patients:
+            raise ValueError(f"Patient with ID {patient_id} doesn't exist")
+        patient = self.ward.patients[patient_id]
+        if not patient.isolated:
+            return False
+        patient.isolated = False
+        return True
+
 
     def step(self):
         for p in self.ward.patients.values():
