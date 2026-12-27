@@ -39,9 +39,9 @@ class Simulation:
         return sorted(new_infections)
 
     def treat(self, patient_id):
-        patient = self.ward.patients[patient_id]
         if patient_id not in self.ward.patients:
             raise ValueError(f"Patient with ID {patient_id} doesn't exist")
+        patient = self.ward.patients[patient_id]
         if self.antibiotic_stock == 0 or not patient.is_infected():
             return TREAT_REFUSED
         else:
