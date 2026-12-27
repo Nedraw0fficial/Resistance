@@ -246,5 +246,83 @@ class TestTreat(unittest.TestCase):
         self.assertIn(TREAT_CURED, outcomes[0])
 
 
+class TestIsolation(unittest.TestCase):
+
+    def setUp(self):
+        self.ward = Ward()
+        for patient_id in range(1, 6):
+            self.ward.add_patient(patient_id)
+
+    def make_simulation(self, capacity=3):
+        return Simulation(self.ward, isolation_capacity=capacity)
+
+    def test_default_capacity(self):
+        self.assertEqual(Simulation(self.ward).isolation_capacity, 3)
+
+    def test_isolate_sets_flag(self):
+        simulation = self.make_simulation()
+        self.assertTrue(simulation.isolate(1))
+        self.assertTrue(self.ward.patients[1].isolated)
+
+    def test_isolate_twice_refused(self):
+        simulation = self.make_simulation()
+        simulation.isolate(1)
+        self.assertFalse(simulation.isolate(1))
+        self.assertTrue(self.ward.patients[1].isolated)
+
+    def test_capacity_limit(self):
+        simulation = self.make_simulation(capacity=2)
+        self.assertTrue(simulation.isolate(1))
+        self.assertTrue(simulation.isolate(2))
+        self.assertFalse(simulation.isolate(3))
+        self.assertFalse(self.ward.patients[3].isolated)
+
+    def test_release_frees_a_place(self):
+        simulation = self.make_simulation(capacity=1)
+        simulation.isolate(1)
+        self.assertFalse(simulation.isolate(2))
+        self.assertTrue(simulation.release(1))
+        self.assertFalse(self.ward.patients[1].isolated)
+        self.assertTrue(simulation.isolate(2))
+
+    def test_release_not_isolated_refused(self):
+        simulation = self.make_simulation()
+        self.assertFalse(simulation.release(1))
+        self.assertFalse(self.ward.patients[1].isolated)
+
+    def test_zero_capacity_refuses_everything(self):
+        simulation = self.make_simulation(capacity=0)
+        self.assertFalse(simulation.isolate(1))
+        self.assertFalse(self.ward.patients[1].isolated)
+
+    def test_negative_capacity_refuses_everything(self):
+        simulation = self.make_simulation(capacity=-1)
+        self.assertFalse(simulation.isolate(1))
+
+    def test_isolate_unknown_patient_raises(self):
+        simulation = self.make_simulation()
+        with self.assertRaises(ValueError):
+            simulation.isolate(99)
+
+    def test_release_unknown_patient_raises(self):
+        simulation = self.make_simulation()
+        with self.assertRaises(ValueError):
+            simulation.release(99)
+
+    def test_isolating_healthy_patient_allowed(self):
+        simulation = self.make_simulation()
+        self.assertEqual(self.ward.patients[1].state, HEALTHY)
+        self.assertTrue(simulation.isolate(1))
+
+    def test_isolated_patient_is_not_infected_by_spread(self):
+        self.ward.add_contact(1, 2)
+        self.ward.patients[1].infect()
+        simulation = Simulation(self.ward, spread_probability=1.0)
+        simulation.isolate(2)
+        self.assertEqual(simulation.step(), [])
+        simulation.release(2)
+        self.assertEqual(simulation.step(), [2])
+
+
 if __name__ == "__main__":
     unittest.main()

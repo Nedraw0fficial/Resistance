@@ -80,7 +80,6 @@ class Simulation:
         patient.isolated = False
         return True
 
-
     def step(self):
         for p in self.ward.patients.values():
             p.next_day()
