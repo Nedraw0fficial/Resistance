@@ -2,14 +2,21 @@
 #Auteurs : Louison GOULARD
 
 import random
-from patient import HEALTHY, INFECTED_RESISTANT
+from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE
+
+TREAT_CURED = "cured"
+TREAT_MUTATED = "mutated"
+TREAT_WASTED = "wasted"
+TREAT_REFUSED = "refused"
 
 
 class Simulation:
 
-    def __init__(self, ward, seed=0, spread_probability=0.3):
+    def __init__(self, ward, seed=0, spread_probability=0.3, antibiotic_stock=10, mutation_probability=0.2):
         self.ward = ward
         self.spread_probability = spread_probability
+        self.mutation_probability = mutation_probability
+        self.antibiotic_stock = antibiotic_stock
         self.day = 0
         self.rng = random.Random(seed)
 
@@ -30,6 +37,23 @@ class Simulation:
         for n in new_infections:
             self.ward.patients[n].infect(new_infections[n])
         return sorted(new_infections)
+
+    def treat(self, patient_id):
+        patient = self.ward.patients[patient_id]
+        if patient_id not in self.ward.patients:
+            raise ValueError(f"Patient with ID {patient_id} doesn't exist")
+        if self.antibiotic_stock == 0 or not patient.is_infected():
+            return TREAT_REFUSED
+        else:
+            self.antibiotic_stock -= 1
+            if patient.state == INFECTED_RESISTANT:
+                return TREAT_WASTED
+            elif self.rng.random() < self.mutation_probability:
+                patient.become_resistant()
+                return TREAT_MUTATED
+            else:
+                patient.recover()
+                return TREAT_CURED
 
     def step(self):
         for p in self.ward.patients.values():
