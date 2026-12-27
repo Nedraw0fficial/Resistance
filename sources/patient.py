@@ -34,6 +34,12 @@ class Patient:
             return True
         return False
 
+    def become_resistant(self):
+        if self.state == INFECTED_SENSITIVE:
+            self.state = INFECTED_RESISTANT
+            return True
+        return False
+
     def next_day(self):
         if self.is_infected():
             self.days_infected += 1
