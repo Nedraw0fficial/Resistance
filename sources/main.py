@@ -37,8 +37,8 @@ def show_ward(simulation):
 def play(simulation):
     while True:
         if simulation.day >= 30 or simulation.ward.infected_ids() == []:
-                    print("Fin de partie, limite de temps atteint ou l'infection s'est arrêtée.")
-                    break
+            print("Fin de partie, limite de temps atteint ou l'infection s'est arrêtée.")
+            break
         show_ward(simulation)
         command = input(">").split()
         if not command:

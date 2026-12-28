@@ -180,19 +180,29 @@ class TestTreat(unittest.TestCase):
         self.assertEqual(self.ward.patients[1].state, INFECTED_RESISTANT)
         self.assertEqual(simulation.antibiotic_stock, 9)
 
-    def test_healthy_patient_refused(self):
+    def test_healthy_patient_wasted(self):
         simulation = self.make_simulation(0.0)
-        self.assertEqual(simulation.treat(1), TREAT_REFUSED)
+        self.assertEqual(simulation.treat(1), TREAT_WASTED)
         self.assertEqual(self.ward.patients[1].state, HEALTHY)
-        self.assertEqual(simulation.antibiotic_stock, 10)
+        self.assertEqual(simulation.antibiotic_stock, 9)
 
-    def test_recovered_patient_refused(self):
+    def test_recovered_patient_wasted(self):
         self.ward.patients[1].infect()
         self.ward.patients[1].recover()
         simulation = self.make_simulation(0.0)
-        self.assertEqual(simulation.treat(1), TREAT_REFUSED)
+        self.assertEqual(simulation.treat(1), TREAT_WASTED)
         self.assertEqual(self.ward.patients[1].state, RECOVERED)
-        self.assertEqual(simulation.antibiotic_stock, 10)
+        self.assertEqual(simulation.antibiotic_stock, 9)
+
+    def test_empty_stock_refused_for_healthy_patient(self):
+        simulation = self.make_simulation(0.0, stock=0)
+        self.assertEqual(simulation.treat(1), TREAT_REFUSED)
+        self.assertEqual(simulation.antibiotic_stock, 0)
+
+    def test_treat_result_does_not_reveal_healthy(self):
+        self.ward.patients[2].infect(resistant=True)
+        simulation = self.make_simulation(0.0)
+        self.assertEqual(simulation.treat(1), simulation.treat(2))
 
     def test_empty_stock_refused(self):
         self.ward.patients[1].infect()
@@ -322,6 +332,70 @@ class TestIsolation(unittest.TestCase):
         self.assertEqual(simulation.step(), [])
         simulation.release(2)
         self.assertEqual(simulation.step(), [2])
+
+
+class TestDetection(unittest.TestCase):
+
+    def setUp(self):
+        self.ward = Ward()
+        for patient_id in range(1, 4):
+            self.ward.add_patient(patient_id)
+
+    def test_default_delay(self):
+        self.assertEqual(Simulation(self.ward).detection_delay, 2)
+
+    def test_not_detected_at_first(self):
+        self.ward.patients[1].infect()
+        self.assertFalse(self.ward.patients[1].detected)
+
+    def test_detected_after_delay(self):
+        self.ward.patients[1].infect()
+        simulation = Simulation(self.ward, spread_probability=0.0, detection_delay=2)
+        simulation.step()
+        self.assertFalse(self.ward.patients[1].detected)
+        simulation.step()
+        self.assertTrue(self.ward.patients[1].detected)
+
+    def test_healthy_patient_never_detected(self):
+        simulation = Simulation(self.ward, spread_probability=0.0, detection_delay=2)
+        for _ in range(5):
+            simulation.step()
+        self.assertFalse(self.ward.patients[1].detected)
+
+    def test_healthy_patient_not_detected_with_zero_delay(self):
+        self.ward.patients[1].infect()
+        simulation = Simulation(self.ward, spread_probability=0.0, detection_delay=0)
+        simulation.step()
+        self.assertTrue(self.ward.patients[1].detected)
+        self.assertFalse(self.ward.patients[2].detected)
+        self.assertFalse(self.ward.patients[3].detected)
+
+    def test_new_infection_is_hidden_for_a_while(self):
+        self.ward.add_contact(1, 2)
+        self.ward.patients[1].infect()
+        simulation = Simulation(self.ward, spread_probability=1.0, detection_delay=2)
+        self.assertEqual(simulation.step(), [2])
+        self.assertFalse(self.ward.patients[2].detected)
+        simulation.step()
+        self.assertFalse(self.ward.patients[2].detected)
+        simulation.step()
+        self.assertTrue(self.ward.patients[2].detected)
+
+    def test_cure_clears_detection(self):
+        self.ward.patients[1].infect()
+        simulation = Simulation(self.ward, spread_probability=0.0, detection_delay=1, mutation_probability=0.0)
+        simulation.step()
+        self.assertTrue(self.ward.patients[1].detected)
+        simulation.treat(1)
+        self.assertFalse(self.ward.patients[1].detected)
+
+    def test_mutation_keeps_detection(self):
+        self.ward.patients[1].infect()
+        simulation = Simulation(self.ward, spread_probability=0.0, detection_delay=1, mutation_probability=1.0)
+        simulation.step()
+        simulation.treat(1)
+        self.assertEqual(self.ward.patients[1].state, INFECTED_RESISTANT)
+        self.assertTrue(self.ward.patients[1].detected)
 
 
 if __name__ == "__main__":

@@ -84,7 +84,7 @@ class Simulation:
     def step(self):
         for p in self.ward.patients.values():
             p.next_day()
-            if p.days_infected >= self.detection_delay:
+            if p.is_infected() and p.days_infected >= self.detection_delay:
                 p.detected = True
         newly_infected = self.spread()
         self.day += 1

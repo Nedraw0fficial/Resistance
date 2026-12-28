@@ -101,6 +101,26 @@ class TestPatient(unittest.TestCase):
         p.recover()
         self.assertFalse(p.become_resistant())
         self.assertEqual(p.state, RECOVERED)
+    def test_detected_defaults_to_false(self):
+        p = Patient(1)
+        self.assertFalse(p.detected)
+        p.infect()
+        self.assertFalse(p.detected)
+
+    def test_recover_clears_detected(self):
+        p = Patient(1)
+        p.infect()
+        p.detected = True
+        p.recover()
+        self.assertFalse(p.detected)
+
+    def test_become_resistant_keeps_detected(self):
+        p = Patient(1)
+        p.infect()
+        p.detected = True
+        p.become_resistant()
+        self.assertTrue(p.detected)
+
 
 if __name__ == "__main__":
     unittest.main()
