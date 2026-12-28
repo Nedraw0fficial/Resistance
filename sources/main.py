@@ -1,7 +1,7 @@
 #Projet : Résistance
 #Auteurs : Louison GOULARD, Timothé CORMIER
 
-import ward, random
+import scenario
 from simulation import Simulation
 from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
 from simulation import TREAT_CURED, TREAT_MUTATED, TREAT_REFUSED, TREAT_WASTED
@@ -9,18 +9,6 @@ from simulation import TREAT_CURED, TREAT_MUTATED, TREAT_REFUSED, TREAT_WASTED
 
 LABELS = {HEALTHY:"sain", INFECTED_RESISTANT:"infecté (résistant)", INFECTED_SENSITIVE:"infecté (sensible)", RECOVERED:"rétabli"}
 
-def build_ward(seed=0):
-    w = ward.Ward()
-    rng = random.Random(seed)
-    for patient_id in range(1,13):
-        w.add_patient(patient_id)
-    for p in w.patients.values():
-        for i in range(rng.randint(3, 8)):
-            random_contact = rng.randint(1,12)
-            if random_contact != p.patient_id:
-                w.add_contact(p.patient_id, random_contact)
-    w.patients[1].infect()
-    return w
 
 def show_ward(simulation):
     print(f"Jour {simulation.day}")
@@ -100,6 +88,6 @@ def play(simulation):
 
 
 if __name__ == "__main__":
-    the_ward = build_ward(seed=0)
+    the_ward = scenario.build_ward(seed=0)
     simulation = Simulation(the_ward, seed=0)
     play(simulation)
