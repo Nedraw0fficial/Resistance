@@ -46,7 +46,7 @@ def play(simulation):
         elif command == ['n']:
             result = simulation.step()
             if not result:
-                print("Persoone de nouveau infecté.")
+                print("Personne de nouveau infecté.")
             else:
                 print(f"Les patients aux ID suivants ont été infectés : {result}")
         elif len(command) != 2:
@@ -64,15 +64,15 @@ def play(simulation):
                 elif result == "mutated":
                     print(f"Le patient avec ID {patient_id} est devenu résistant au traitement.")
                 else:
-                    print(f"Le traitement n'a pas pu être effectué.")
+                    print("Le traitement n'a pas pu être effectué.")
             except ValueError:
                 print("Il n'existe pas de patient avec cet ID.")
         elif command[0] == 'i':
             try:
                 patient_id = int(command[1])
                 result = simulation.isolate(patient_id)
-                if result == False:
-                    print(f"Le patient avec ID {patient_id} n'a pas pu être isolé. (plus de place en isolement/patient déjà isolé")
+                if not result:
+                    print(f"Le patient avec ID {patient_id} n'a pas pu être isolé. (plus de place en isolement/patient déjà isolé)")
                 else:
                     print(f"Le patient avec ID {patient_id} est maintenant isolé.")
             except ValueError:
