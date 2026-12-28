@@ -32,9 +32,66 @@ def show_ward(simulation):
     for patient_id in sorted(simulation.ward.patients):
         p = simulation.ward.patients[patient_id]
         print(f"ID: {p.patient_id}, {LABELS[p.state]}, {'X' if p.isolated else ''}")
-    
+
+def play(simulation):
+    while True:
+        show_ward(simulation)
+        command = input(">").split()
+        if not command:
+            continue
+        elif command == ['help']:
+            print("-=-=- COMMANDES -=-=-\n> t [ID] --- traite le patient portant ledit ID\n> i [ID] --- isole le patient portant ledit ID\n> r [ID] --- sort le patient portant ledit ID d'isolation\n> n --- termine la journée\n> q --- quitter\n-=-=-=-=-=-=-=-=-=-=-=-")
+        elif command == ['q']:
+            break
+        elif command == ['n']:
+            result = simulation.step()
+            if not result:
+                print("Persoone de nouveau infecté.")
+            else:
+                print(f"Les patients aux ID suivants ont été infectés : {result}")
+        elif len(command) != 2:
+            print("Commande inconnue! entrez 'help' pour la liste des commandes")
+        elif not command[1].isdigit():
+            print("L'ID doit être un nombre entier!")
+        elif command[0] == 't':
+            try:
+                patient_id = int(command[1])
+                result = simulation.treat(patient_id)
+                if result == "cured":
+                    print(f"Le patient avec ID {patient_id} a été soigné.")
+                elif result == "wasted":
+                    print(f"Le traitement du patient avec ID {patient_id} a été ineffectif.")
+                elif result == "mutated":
+                    print(f"Le patient avec ID {patient_id} est devenu résistant au traitement.")
+                else:
+                    print(f"Le traitement n'a pas pu être effectué.")
+            except ValueError:
+                print("Il n'existe pas de patient avec cet ID.")
+        elif command[0] == 'i':
+            try:
+                patient_id = int(command[1])
+                result = simulation.isolate(patient_id)
+                if result == False:
+                    print(f"Le patient avec ID {patient_id} n'a pas pu être isolé. (plus de place en isolement/patient déjà isolé")
+                else:
+                    print(f"Le patient avec ID {patient_id} est maintenant isolé.")
+            except ValueError:
+                print("Il n'existe pas de patient avec cet ID.")
+        elif command[0] == 'r':
+            try:
+                patient_id = int(command[1])
+                result = simulation.release(patient_id)
+                if result == False:
+                    print(f"Le patient avec ID {patient_id} n'est pas en isolement.")
+                else:
+                    print(f"Le patient avec ID {patient_id} a été relaché d'isolement.")
+            except ValueError:
+                print("Il n'existe pas de patient avec cet ID.")
+        else:
+            print("Commande inconnue! entrez 'help' pour la liste des commandes")
+
 
 if __name__ == "__main__":
-    ward = build_ward(seed=0)
-    simulation = Simulation(ward, seed=0)
-    show_ward(simulation)
+    the_ward = build_ward(seed=0)
+    simulation = Simulation(the_ward, seed=0)
+    play(simulation)
