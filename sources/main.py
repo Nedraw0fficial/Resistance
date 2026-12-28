@@ -4,6 +4,7 @@
 import ward, random
 from simulation import Simulation
 from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
+from simulation import TREAT_CURED, TREAT_MUTATED, TREAT_REFUSED, TREAT_WASTED
 
 
 LABELS = {HEALTHY:"sain", INFECTED_RESISTANT:"infecté (résistant)", INFECTED_SENSITIVE:"infecté (sensible)", RECOVERED:"rétabli"}
@@ -31,7 +32,7 @@ def show_ward(simulation):
     print(f"Isolements restants : {capacity}")
     for patient_id in sorted(simulation.ward.patients):
         p = simulation.ward.patients[patient_id]
-        print(f"ID: {p.patient_id}, {LABELS[p.state]}, {'X' if p.isolated else ''}")
+        print(f"ID: {p.patient_id}, {LABELS[p.state]} {'[isolé]' if p.isolated else ''}")
 
 def play(simulation):
     while True:
@@ -49,6 +50,9 @@ def play(simulation):
                 print("Personne de nouveau infecté.")
             else:
                 print(f"Les patients aux ID suivants ont été infectés : {result}")
+        if simulation.days >= 30 or simulation.ward.infected_ids() == []:
+            print("Fin de partie, limite de temps atteint ou l'infection s'est arrêtée.")
+            break
         elif len(command) != 2:
             print("Commande inconnue! entrez 'help' pour la liste des commandes")
         elif not command[1].isdigit():
@@ -57,11 +61,11 @@ def play(simulation):
             try:
                 patient_id = int(command[1])
                 result = simulation.treat(patient_id)
-                if result == "cured":
+                if result == TREAT_CURED:
                     print(f"Le patient avec ID {patient_id} a été soigné.")
-                elif result == "wasted":
+                elif result == TREAT_WASTED:
                     print(f"Le traitement du patient avec ID {patient_id} a été ineffectif.")
-                elif result == "mutated":
+                elif result == TREAT_MUTATED:
                     print(f"Le patient avec ID {patient_id} est devenu résistant au traitement.")
                 else:
                     print("Le traitement n'a pas pu être effectué.")
@@ -89,6 +93,10 @@ def play(simulation):
                 print("Il n'existe pas de patient avec cet ID.")
         else:
             print("Commande inconnue! entrez 'help' pour la liste des commandes")
+
+    summary = simulation.ward.count_by_state()
+    for s in summary:
+        print(f"{s} : {summary[s]}")
 
 
 if __name__ == "__main__":
