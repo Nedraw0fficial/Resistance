@@ -2,7 +2,7 @@
 #Auteurs : Louison GOULARD
 
 import random
-from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE
+from patient import HEALTHY, INFECTED_RESISTANT, RECOVERED
 
 TREAT_CURED = "cured"
 TREAT_MUTATED = "mutated"
@@ -12,12 +12,13 @@ TREAT_REFUSED = "refused"
 
 class Simulation:
 
-    def __init__(self, ward, seed=0, spread_probability=0.3, antibiotic_stock=10, mutation_probability=0.2, isolation_capacity=3):
+    def __init__(self, ward, seed=0, spread_probability=0.3, antibiotic_stock=10, mutation_probability=0.2, isolation_capacity=3, detection_delay=2):
         self.ward = ward
         self.spread_probability = spread_probability
         self.mutation_probability = mutation_probability
         self.antibiotic_stock = antibiotic_stock
         self.isolation_capacity = isolation_capacity
+        self.detection_delay = detection_delay
         self.day = 0
         self.rng = random.Random(seed)
 
@@ -43,11 +44,11 @@ class Simulation:
         if patient_id not in self.ward.patients:
             raise ValueError(f"Patient with ID {patient_id} doesn't exist")
         patient = self.ward.patients[patient_id]
-        if self.antibiotic_stock == 0 or not patient.is_infected():
+        if self.antibiotic_stock == 0:
             return TREAT_REFUSED
         else:
             self.antibiotic_stock -= 1
-            if patient.state == INFECTED_RESISTANT:
+            if patient.state in [INFECTED_RESISTANT, HEALTHY, RECOVERED]:
                 return TREAT_WASTED
             elif self.rng.random() < self.mutation_probability:
                 patient.become_resistant()
@@ -83,6 +84,8 @@ class Simulation:
     def step(self):
         for p in self.ward.patients.values():
             p.next_day()
+            if p.days_infected >= self.detection_delay:
+                p.detected = True
         newly_infected = self.spread()
         self.day += 1
         return newly_infected

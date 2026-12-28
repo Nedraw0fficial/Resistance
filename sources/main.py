@@ -32,7 +32,7 @@ def show_ward(simulation):
     print(f"Isolements restants : {capacity}")
     for patient_id in sorted(simulation.ward.patients):
         p = simulation.ward.patients[patient_id]
-        print(f"ID: {p.patient_id}, {LABELS[p.state]} {'[isolé]' if p.isolated else ''}")
+        print(f"ID: {p.patient_id}, {LABELS[p.state] if p.detected else '?'} {'[isolé]' if p.isolated else ''}")
 
 def play(simulation):
     while True:
@@ -68,7 +68,7 @@ def play(simulation):
                 elif result == TREAT_MUTATED:
                     print(f"Le patient avec ID {patient_id} est devenu résistant au traitement.")
                 else:
-                    print("Le traitement n'a pas pu être effectué.")
+                    print("Le traitement n'a pas pu être effectué, à court d'antibiotiques.")
             except ValueError:
                 print("Il n'existe pas de patient avec cet ID.")
         elif command[0] == 'i':

@@ -13,6 +13,7 @@ class Patient:
         self.patient_id = patient_id
         self.state = HEALTHY
         self.isolated = False
+        self.detected = False
         self.days_infected = 0
 
     def is_infected(self):
@@ -31,6 +32,7 @@ class Patient:
         if self.state == INFECTED_SENSITIVE:
             self.state = RECOVERED
             self.days_infected = 0
+            self.detected = False
             return True
         return False
 
