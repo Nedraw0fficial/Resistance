@@ -36,6 +36,9 @@ def show_ward(simulation):
 
 def play(simulation):
     while True:
+        if simulation.day >= 30 or simulation.ward.infected_ids() == []:
+                    print("Fin de partie, limite de temps atteint ou l'infection s'est arrêtée.")
+                    break
         show_ward(simulation)
         command = input(">").split()
         if not command:
@@ -50,9 +53,6 @@ def play(simulation):
                 print("Personne de nouveau infecté.")
             else:
                 print(f"Les patients aux ID suivants ont été infectés : {result}")
-        if simulation.days >= 30 or simulation.ward.infected_ids() == []:
-            print("Fin de partie, limite de temps atteint ou l'infection s'est arrêtée.")
-            break
         elif len(command) != 2:
             print("Commande inconnue! entrez 'help' pour la liste des commandes")
         elif not command[1].isdigit():
@@ -96,7 +96,7 @@ def play(simulation):
 
     summary = simulation.ward.count_by_state()
     for s in summary:
-        print(f"{s} : {summary[s]}")
+        print(f"{LABELS[s]} : {summary[s]}")
 
 
 if __name__ == "__main__":
