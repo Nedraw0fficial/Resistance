@@ -6,9 +6,15 @@ from pathlib import Path
 
 ICON_PATH = Path(__file__).resolve().parent.parent / "data" / "assets" / "icon.ico"
 
-GLOBAL_FONT = Path(__file__).resolve().parent.parent / "data" / "assets" / "EpundaSlabBold-zr6Wl.ttf"
-MONOTONE_FONT = Path(__file__).resolve().parent.parent / "data" / "assets" / "SketchMeFreeVersion-qxyl.ttf"
+GLOBAL_FONT_FILE = Path(__file__).resolve().parent.parent / "data" / "assets" / "EpundaSlabBold-zr6Wl.ttf"
+GLOBAL_FONT_FAMILY = "Epunda Slab"
+GLOBAL_FONT_FALLBACKS = ("Segoe UI", "Helvetica", "Arial", "DejaVu Sans")
 
+MONOTONE_FONT_FILE = Path(__file__).resolve().parent.parent / "data" / "assets" / "SketchMeFreeVersion-qxyl.ttf"
+#
+#
+
+NODE_FONT_SIZE = 13
 
 WIDTH = 1280
 HEIGHT = 720

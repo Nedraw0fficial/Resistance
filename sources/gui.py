@@ -2,14 +2,16 @@
 #Auteurs : Timothé CORMIER, Louison GOULARD
 
 import tkinter as tk
+import tkinter.font as tkfont
 import scenario
+from fonts import load_font_file, choose_family
 from simulation import Simulation
 from layout import circle_layout
 from appearance import node_color, label_color
-from settings import WIDTH, HEIGHT, MARGIN, NODE_RADIUS, BACKGROUND_COLOR, OUTLINE_COLOR, ICON_PATH, GLOBAL_FONT, MONOTONE_FONT
+from settings import WIDTH, HEIGHT, MARGIN, NODE_RADIUS, BACKGROUND_COLOR, OUTLINE_COLOR, ICON_PATH, NODE_FONT_SIZE, GLOBAL_FONT_FILE, GLOBAL_FONT_FALLBACKS, GLOBAL_FONT_FAMILY
 
 
-def draw_ward(canvas, simulation):
+def draw_ward(canvas, simulation, font_used):
     canvas.delete("all")
     patients = simulation.ward.patients
     positions = circle_layout(patients, WIDTH, HEIGHT, MARGIN)
@@ -17,10 +19,12 @@ def draw_ward(canvas, simulation):
         patient = patients[patient_id]
         x, y = positions[patient_id]
         canvas.create_oval(x - NODE_RADIUS, y - NODE_RADIUS, x + NODE_RADIUS, y + NODE_RADIUS, fill=node_color(patient), outline=OUTLINE_COLOR, width=2)
-        canvas.create_text(x, y, text=str(patient_id), fill=label_color(patient), font=(GLOBAL_FONT, 13))
+        canvas.create_text(x, y, text=str(patient_id), fill=label_color(patient), font=font_used)
 
 
 def main():
+    load_font_file(GLOBAL_FONT_FILE)
+
     root = tk.Tk()
     root.title("Résistance")
     try:
@@ -28,11 +32,14 @@ def main():
     except tk.TclError:
         pass
 
+    family = choose_family(GLOBAL_FONT_FAMILY, GLOBAL_FONT_FALLBACKS, tkfont.families())
+    font = (family, NODE_FONT_SIZE)
+
     canvas = tk.Canvas(root, height=HEIGHT, width=WIDTH, background=BACKGROUND_COLOR)
     canvas.pack()
     ward = scenario.build_ward(seed=0)
     simulation = Simulation(ward, seed=0)
-    draw_ward(canvas, simulation)
+    draw_ward(canvas, simulation, font)
 
     root.mainloop()
 
