@@ -1,7 +1,7 @@
 #Projet : Résistance
 #Auteurs : Louison GOULARD, Timothé CORMIER
 
-from settings import STATE_COLORS, UNKNOWN_COLOR
+from settings import STATE_COLORS, STATE_TEXT_COLORS, UNKNOWN_COLOR, TEXT_COLOR
 from patient import HEALTHY, INFECTED_RESISTANT, INFECTED_SENSITIVE, RECOVERED
 
 STATE_LABELS = {
@@ -19,3 +19,6 @@ def node_color(patient):
 
 def state_label(patient):
     return STATE_LABELS[patient.state] if is_visible(patient) else "?"
+
+def label_color(patient):
+    return STATE_TEXT_COLORS[patient.state] if is_visible(patient) else TEXT_COLOR
