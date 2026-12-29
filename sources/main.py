@@ -20,7 +20,7 @@ def show_ward(simulation):
     print(f"Isolements restants : {capacity}")
     for patient_id in sorted(simulation.ward.patients):
         p = simulation.ward.patients[patient_id]
-        print(f"ID: {p.patient_id}, {LABELS[p.state] if p.detected else '?'} {'[isolé]' if p.isolated else ''}")
+        print(f"ID: {p.patient_id}, {LABELS[p.state] if p.detected or p.state == RECOVERED else '?'} {'[isolé]' if p.isolated else ''}")
 
 def play(simulation):
     while True:
