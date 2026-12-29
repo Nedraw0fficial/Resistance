@@ -10,7 +10,7 @@ def main():
     root = tk.Tk()
     root.title("Résistance")
 
-    canvas = tk.Canvas(height=HEIGHT,width=WIDTH,background="#cbc8f7")
+    canvas = tk.Canvas(root, height=HEIGHT, width=WIDTH, background="#cbc8f7")
     canvas.pack()
 
     root.mainloop()
