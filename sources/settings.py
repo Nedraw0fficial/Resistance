@@ -2,6 +2,9 @@
 #Auteurs : Louison GOULARD, Timothé CORMIER
 
 from patient import HEALTHY, INFECTED_SENSITIVE, INFECTED_RESISTANT, RECOVERED
+import os
+
+ICON_PATH = os.sep.join(["assets","icon.ico"])
 
 WIDTH = 900
 HEIGHT = 600
