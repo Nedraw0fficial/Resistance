@@ -2,16 +2,15 @@
 #Auteurs : Louison GOULARD
 
 import sys, ctypes
-import tkinter.font as tkfont
 
 
 def load_font_file(path):
     if sys.platform == "win32":
-        ctypes.windll.gdi32.AddFontRessourceExW(str(path), 0x10, 0)
+        ctypes.windll.gdi32.AddFontResourceExW(str(path), 0x10, 0)
 
-def choose_family(preferred, fallbacks):
-    if preferred in tkfont.families():
+def choose_family(preferred, fallbacks, installed):
+    if preferred in installed:
         return preferred
-    elif fallbacks:
+    elif fallbacks[0] in installed:
         return fallbacks[0]
     return "TkDefaultFont"
