@@ -11,6 +11,9 @@ def load_font_file(path):
 def choose_family(preferred, fallbacks, installed):
     if preferred in installed:
         return preferred
-    elif fallbacks[0] in installed:
-        return fallbacks[0]
+    elif fallbacks:
+        for f in fallbacks:
+            if f in installed:
+                return f
+        return "TkDefaultFont"
     return "TkDefaultFont"
