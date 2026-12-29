@@ -8,9 +8,9 @@ def circle_layout(patient_ids, width, height, margin=60):
     ids = sorted(patient_ids)
     if not ids:
         return {}
-    centre = (width/2, height/2)
+    centre = (round(width/2), round(height/2))
     if len(ids) == 1:
-        return {patient_ids[0]: centre}
+        return {ids[0]: centre}
     radius = min(width, height) / 2 - margin
     patient_positions = {}
     for index, patient_id in enumerate(ids):
