@@ -2,9 +2,13 @@
 #Auteurs : Louison GOULARD, Timothé CORMIER
 
 from patient import HEALTHY, INFECTED_SENSITIVE, INFECTED_RESISTANT, RECOVERED
-import os
+from pathlib import Path
 
-ICON_PATH = os.sep.join(["data","assets","icon.ico"])
+ICON_PATH = Path(__file__).resolve().parent.parent / "data" / "assets" / "icon.ico"
+
+GLOBAL_FONT = Path(__file__).resolve().parent.parent / "data" / "assets" / "EpundaSlabBold-zr6Wl.ttf"
+MONOTONE_FONT = Path(__file__).resolve().parent.parent / "data" / "assets" / "SketchMeFreeVersion-qxyl.ttf"
+
 
 WIDTH = 1280
 HEIGHT = 720
