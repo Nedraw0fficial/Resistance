@@ -21,7 +21,7 @@ def draw_ward(canvas, simulation, font_used):
                 x1, y1 = positions[patient_id]
                 x2, y2 = positions[contact_id]
                 if patients[patient_id].isolated or patients[contact_id].isolated:
-                    canvas.create_line(x1, y1, x2, y2, fill=ISOLATED_COLOR, width=EDGE_WIDTH/2, dash=(255, 1))
+                    canvas.create_line(x1, y1, x2, y2, fill=ISOLATED_COLOR, width=EDGE_WIDTH/2, dash=(255, 2))
                 else:
                     canvas.create_line(x1, y1, x2, y2, fill=EDGE_COLOR, width=EDGE_WIDTH)
     for patient_id in sorted(patients):
@@ -29,7 +29,7 @@ def draw_ward(canvas, simulation, font_used):
         x, y = positions[patient_id]
         if patient.isolated:
             canvas.create_oval(x - (NODE_RADIUS + RING_WIDTH), y - (NODE_RADIUS + RING_WIDTH), x + (NODE_RADIUS + RING_WIDTH), y + (NODE_RADIUS + RING_WIDTH), fill=ISOLATED_COLOR)
-        canvas.create_oval(x - NODE_RADIUS, y - NODE_RADIUS, x + NODE_RADIUS, y + NODE_RADIUS, fill=node_color(patient), outline=OUTLINE_COLOR, width=2)
+        canvas.create_oval(x - NODE_RADIUS, y - NODE_RADIUS, x + NODE_RADIUS, y + NODE_RADIUS, fill=node_color(patient), outline=OUTLINE_COLOR, width=(2 if not patient.isolated else 0))
         canvas.create_text(x, y, text=str(patient_id), fill=label_color(patient), font=font_used)
 
 
@@ -50,7 +50,6 @@ def main():
     canvas.pack()
     ward = scenario.build_ward(seed=0)
     simulation = Simulation(ward, seed=0)
-    simulation.isolate(7)
     draw_ward(canvas, simulation, font)
 
     root.mainloop()
