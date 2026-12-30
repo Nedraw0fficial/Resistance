@@ -66,8 +66,8 @@ def spring_layout(patient_ids, contacts, width, height, margin=60, iterations=20
                     displacement[b][0] += dx / distance * force
                     displacement[b][1] += dy / distance * force
         for patient_id in ids:
-            displacement[patient_id][0] -= (patient_positions[patient_id][0] - centre[0] * LAYOUT_GRAVITY * k)
-            displacement[patient_id][1] -= (patient_positions[patient_id][1] - centre[1] * LAYOUT_GRAVITY * k)
+            displacement[patient_id][0] -= ((patient_positions[patient_id][0] - centre[0]) * LAYOUT_GRAVITY * k)
+            displacement[patient_id][1] -= ((patient_positions[patient_id][1] - centre[1]) * LAYOUT_GRAVITY * k)
             length = math.hypot(displacement[patient_id][0], displacement[patient_id][1])
             if length > 0:
                 move = min(length, t)
