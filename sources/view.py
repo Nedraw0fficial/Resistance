@@ -35,10 +35,10 @@ def fit_view(positions, width, height, margin):
         return View()
     xs = [p[0] for p in positions.values()]
     ys = [p[1] for p in positions.values()]
-    min_x = sorted(xs)[0]
-    min_y = sorted(ys)[0]
-    max_x = sorted(xs)[len(xs)]
-    max_y = sorted(ys)[len(ys)]
+    min_x = min(xs)
+    min_y = min(ys)
+    max_x = max(xs)
+    max_y = max(ys)
     box_width = max_x - min_x
     box_height = max_y - min_y
     candidates = []
