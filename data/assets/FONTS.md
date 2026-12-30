@@ -1,11 +1,13 @@
-# FONTS CREDITS
+# Résistance
 
-- SketchMe
-Auteur : fonts-lab.com
-License : Creative Commons (by) Attribution
-https://www.fontspace.com/sketch-me-font-f12513
+## FONTS CREDITS
 
-- EpundaSlab
-Auteur : Simon Atzbach, Typofactur
-License : SIL Open Font License (OFL)
-https://www.fontspace.com/epunda-slab-font-f172050
+### SketchMe
+- Auteur : fonts-lab.com
+- License : Creative Commons (by) Attribution
+- https://www.fontspace.com/sketch-me-font-f12513
+
+### EpundaSlab
+- Auteur : Simon Atzbach, Typofactur
+- License : SIL Open Font License (OFL)
+- https://www.fontspace.com/epunda-slab-font-f172050
