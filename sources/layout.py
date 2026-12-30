@@ -2,6 +2,7 @@
 #Auteurs : Timothé CORMIER, Louison GOULARD
 
 import math, random
+from settings import LAYOUT_MIN_SPACING, LAYOUT_GRAVITY
 
 
 def circle_layout(patient_ids, width, height, margin=60):
@@ -34,10 +35,9 @@ def spring_layout(patient_ids, contacts, width, height, margin=60, iterations=20
         x = rng.uniform(left, right)
         y = rng.uniform(top, bottom)
         patient_positions[patient_id] = [x, y]
-    #note: le /7 est temporaire, en attendant que le mouvement soit ajouté
-    area = ((right - left) * (bottom - top)) / 7
+    area = ((right - left) * (bottom - top))
     n = len(ids)
-    k = math.sqrt(area / n)
+    k = max(math.sqrt(area / n), LAYOUT_MIN_SPACING)
     t0 = width / 10
     for step in range(iterations):
         t = t0 * (1 - step / iterations)
@@ -66,11 +66,11 @@ def spring_layout(patient_ids, contacts, width, height, margin=60, iterations=20
                     displacement[b][0] += dx / distance * force
                     displacement[b][1] += dy / distance * force
         for patient_id in ids:
+            displacement[patient_id][0] -= (patient_positions[patient_id][0] - centre[0] * LAYOUT_GRAVITY * k)
+            displacement[patient_id][1] -= (patient_positions[patient_id][1] - centre[1] * LAYOUT_GRAVITY * k)
             length = math.hypot(displacement[patient_id][0], displacement[patient_id][1])
             if length > 0:
                 move = min(length, t)
                 patient_positions[patient_id][0] += displacement[patient_id][0] / length * move
                 patient_positions[patient_id][1] += displacement[patient_id][1] / length * move
-            patient_positions[patient_id][0] = max(left, min(right, patient_positions[patient_id][0]))
-            patient_positions[patient_id][1] = max(top, min(bottom, patient_positions[patient_id][1]))
     return {patient_id: (round(patient_positions[patient_id][0]), round(patient_positions[patient_id][1])) for patient_id in ids}
