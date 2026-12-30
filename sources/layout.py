@@ -34,7 +34,8 @@ def spring_layout(patient_ids, contacts, width, height, margin=60, iterations=20
         x = rng.uniform(left, right)
         y = rng.uniform(top, bottom)
         patient_positions[patient_id] = [x, y]
-    area = (right - left) * (bottom - top)
+    #note: le /7 est temporaire, en attendant que le mouvement soit ajouté
+    area = ((right - left) * (bottom - top)) / 7
     n = len(ids)
     k = math.sqrt(area / n)
     t0 = width / 10
@@ -53,6 +54,17 @@ def spring_layout(patient_ids, contacts, width, height, margin=60, iterations=20
                 displacement[a][1] += dy / distance * force
                 displacement[b][0] -= dx / distance * force
                 displacement[b][1] -= dy / distance * force
+        for a in ids:
+            for b in contacts.get(a, ()):
+                if b > a and b in patient_positions:
+                    dx = patient_positions[a][0] - patient_positions[b][0]
+                    dy = patient_positions[a][1] - patient_positions[b][1]
+                    distance = max(math.hypot(dx, dy), 0.01)
+                    force = distance * distance / k
+                    displacement[a][0] -= dx / distance * force
+                    displacement[a][1] -= dy / distance * force
+                    displacement[b][0] += dx / distance * force
+                    displacement[b][1] += dy / distance * force
         for patient_id in ids:
             length = math.hypot(displacement[patient_id][0], displacement[patient_id][1])
             if length > 0:

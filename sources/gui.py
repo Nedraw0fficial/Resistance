@@ -14,7 +14,8 @@ from settings import WIDTH, HEIGHT, MARGIN, NODE_RADIUS, BACKGROUND_COLOR, OUTLI
 def draw_ward(canvas, simulation, font_used):
     canvas.delete("all")
     patients = simulation.ward.patients
-    positions = circle_layout(patients, WIDTH, HEIGHT, MARGIN)
+    #positions = circle_layout(patients, WIDTH, HEIGHT, MARGIN)
+    positions = spring_layout(simulation.ward.patients, simulation.ward.contacts, WIDTH, HEIGHT, MARGIN)
     for patient_id in sorted(patients):
         for contact_id in simulation.ward.get_contacts(patient_id):
             if contact_id > patient_id:
