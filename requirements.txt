@@ -1,1 +1,1 @@
-# Aucune dependance externe : bibliotheque standard uniquement
+Pillow>=10

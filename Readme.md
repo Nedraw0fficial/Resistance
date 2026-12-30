@@ -11,7 +11,7 @@ Simulateur sur le thème « Santé et informatique » : vous dirigez un service 
 
 - Python 3.10 ou ultérieur
 - tkinter (inclus avec Python sous Windows et macOS ; sous Linux : `sudo apt install python3-tk`)
-- Aucune bibliothèque externe
+- Pillow (installation : `pip install -r Requirements.txt`)
 
 ## Lancement
 
