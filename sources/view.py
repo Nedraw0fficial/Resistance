@@ -11,8 +11,8 @@ class View:
         self.offset_x = offset_x
         self.offset_y = offset_y
 
-    def world_to_scren(self, x, y):
-        return (x * self.zoom + self.offset_x, y * self.zoom + self.offset_x)
+    def world_to_screen(self, x, y):
+        return (x * self.zoom + self.offset_x, y * self.zoom + self.offset_y)
 
     def screen_to_world(self, sx, sy):
         return ((sx - self.offset_x) / self.zoom, (sy - self.offset_y) / self.zoom)
@@ -29,5 +29,29 @@ class View:
         self.offset_x = cursor_x - x * self.zoom
         self.offset_y = cursor_y - y * self.zoom
 
+
 def fit_view(positions, width, height, margin):
-    ...
+    if not positions:
+        return View()
+    xs = [p[0] for p in positions.values()]
+    ys = [p[1] for p in positions.values()]
+    min_x = sorted(xs)[0]
+    min_y = sorted(ys)[0]
+    max_x = sorted(xs)[len(xs)]
+    max_y = sorted(ys)[len(ys)]
+    box_width = max_x - min_x
+    box_height = max_y - min_y
+    candidates = []
+    if box_width > 0:
+        candidates.append((width - 2 * margin) / box_width)
+    if box_height > 0:
+        candidates.append((height - 2 * margin) / box_height)
+    if not candidates:
+        zoom = 1.0
+    else:
+        zoom = max(MIN_ZOOM, min(min(candidates), MAX_ZOOM))
+    center_x = (min_x + max_x) / 2
+    center_y = (min_y + max_y) / 2
+    offset_x = width / 2 - center_x * zoom
+    offset_y = height / 2 - center_y * zoom
+    return View(zoom, offset_x, offset_y)
