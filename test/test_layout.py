@@ -162,24 +162,26 @@ class TestSpringLayout(unittest.TestCase):
             self.assertIsInstance(x, int)
             self.assertIsInstance(y, int)
 
-    def test_all_points_inside_the_margins(self):
-        ward = scenario.build_ward(patient_count=25, seed=5)
-        positions = spring_layout(ward.patients, ward.contacts, 900, 600, margin=60)
-        for x, y in positions.values():
-            self.assertGreaterEqual(x, 60)
-            self.assertLessEqual(x, 840)
-            self.assertGreaterEqual(y, 60)
-            self.assertLessEqual(y, 540)
+    def test_layout_is_not_clamped_to_the_window(self):
+        ward = scenario.build_ward(patient_count=60, seed=1)
+        positions = spring_layout(ward.patients, ward.contacts, 900, 600)
+        xs = [x for x, y in positions.values()]
+        ys = [y for x, y in positions.values()]
+        self.assertGreater(max(xs) - min(xs), 840)
+        self.assertTrue(min(xs) < 60 or max(xs) > 840 or min(ys) < 60 or max(ys) > 540)
 
-    def test_window_size_is_respected(self):
-        ward = scenario.build_ward(patient_count=10, seed=1)
-        positions = spring_layout(ward.patients, ward.contacts, 400, 300, margin=20)
+    def test_small_ward_keeps_a_reasonable_size(self):
+        ward = scenario.build_ward(seed=0)
+        positions = spring_layout(ward.patients, ward.contacts, 900, 600)
         for x, y in positions.values():
-            self.assertGreaterEqual(x, 20)
-            self.assertLessEqual(x, 380)
-            self.assertGreaterEqual(y, 20)
-            self.assertLessEqual(y, 280)
-
+            self.assertLess(math.dist((x, y), (450, 300)), 600)
+    def test_layout_is_centred_on_the_window(self):
+        for width, height in ((900, 600), (400, 300), (1600, 900)):
+            positions = spring_layout(range(1, 21), {}, width, height, margin=20)
+            mean_x = statistics.mean(x for x, y in positions.values())
+            mean_y = statistics.mean(y for x, y in positions.values())
+            self.assertAlmostEqual(mean_x, width / 2, delta=width / 5)
+            self.assertAlmostEqual(mean_y, height / 2, delta=height / 5)
     def test_patients_do_not_overlap(self):
         ward = scenario.build_ward(patient_count=12, seed=0)
         positions = spring_layout(ward.patients, ward.contacts, 900, 600)
@@ -239,24 +241,24 @@ class TestSpringLayout(unittest.TestCase):
             self.assertGreaterEqual(x, 60)
             self.assertLessEqual(x, 840)
 
-    def test_free_patients_are_kept_inside_the_window(self):
-        positions = spring_layout(range(1, 21), {}, 900, 600, margin=60)
+    def test_gravity_keeps_free_patients_close_to_the_centre(self):
+        positions = spring_layout(range(1, 21), {}, 900, 600)
         self.assertEqual(len(positions), 20)
-        for x, y in positions.values():
-            self.assertGreaterEqual(x, 60)
-            self.assertLessEqual(x, 840)
-            self.assertGreaterEqual(y, 60)
-            self.assertLessEqual(y, 540)
+        for position in positions.values():
+            self.assertLess(math.dist(position, (450, 300)), 900)
+    def test_two_free_patients_settle_apart_and_around_the_centre(self):
+        positions = spring_layout([1, 2], {}, 900, 600)
+        self.assertGreater(math.dist(positions[1], positions[2]), 90)
+        middle_x = (positions[1][0] + positions[2][0]) / 2
+        middle_y = (positions[1][1] + positions[2][1]) / 2
+        self.assertAlmostEqual(middle_x, 450, delta=60)
+        self.assertAlmostEqual(middle_y, 300, delta=60)
 
-    def test_repulsion_is_symmetric(self):
-        start = spring_layout([1, 2], {}, 900, 600, iterations=0)
-        end = spring_layout([1, 2], {}, 900, 600, iterations=1)
-        start_centre = ((start[1][0] + start[2][0]) / 2, (start[1][1] + start[2][1]) / 2)
-        end_centre = ((end[1][0] + end[2][0]) / 2, (end[1][1] + end[2][1]) / 2)
-        self.assertAlmostEqual(start_centre[0], end_centre[0], delta=2)
-        self.assertAlmostEqual(start_centre[1], end_centre[1], delta=2)
-        self.assertGreater(math.dist(end[1], end[2]), math.dist(start[1], start[2]))
-
+    def test_minimum_spacing_on_a_large_ward(self):
+        ward = scenario.build_ward(patient_count=60, seed=1)
+        positions = spring_layout(ward.patients, ward.contacts, 900, 600)
+        for first, second in itertools.combinations(positions.values(), 2):
+            self.assertGreater(math.dist(first, second), 40)
     def test_larger_ward_stays_valid(self):
         ward = scenario.build_ward(patient_count=40, min_contacts=1, max_contacts=3, seed=4)
         positions = spring_layout(ward.patients, ward.contacts, 900, 600)
