@@ -6,16 +6,14 @@ import tkinter.font as tkfont
 import scenario
 from fonts import load_font_file, choose_family
 from simulation import Simulation
-from layout import circle_layout, spring_layout
+from layout import spring_layout
 from appearance import node_color, label_color
 from settings import WIDTH, HEIGHT, MARGIN, NODE_RADIUS, BACKGROUND_COLOR, OUTLINE_COLOR, ICON_PATH, NODE_FONT_SIZE, GLOBAL_FONT_FILE, GLOBAL_FONT_FALLBACKS, GLOBAL_FONT_FAMILY, EDGE_COLOR, EDGE_WIDTH, ISOLATED_COLOR, RING_WIDTH
 
 
-def draw_ward(canvas, simulation, font_used):
+def draw_ward(canvas, simulation, font_used, positions):
     canvas.delete("all")
     patients = simulation.ward.patients
-    #positions = circle_layout(patients, WIDTH, HEIGHT, MARGIN)
-    positions = spring_layout(simulation.ward.patients, simulation.ward.contacts, WIDTH, HEIGHT, MARGIN)
     for patient_id in sorted(patients):
         for contact_id in simulation.ward.get_contacts(patient_id):
             if contact_id > patient_id:
@@ -51,8 +49,9 @@ def main():
     canvas.pack()
     ward = scenario.build_ward(seed=0)
     simulation = Simulation(ward, seed=0)
-    simulation.isolate(7)
-    draw_ward(canvas, simulation, font)
+
+    positions = spring_layout(simulation.ward.patients, simulation.ward.contacts, WIDTH, HEIGHT, MARGIN)
+    draw_ward(canvas, simulation, font, positions)
 
     root.mainloop()
 
