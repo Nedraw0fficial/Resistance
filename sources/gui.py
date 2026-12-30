@@ -6,7 +6,7 @@ import tkinter.font as tkfont
 import scenario
 from fonts import load_font_file, choose_family
 from simulation import Simulation
-from layout import circle_layout
+from layout import circle_layout, spring_layout
 from appearance import node_color, label_color
 from settings import WIDTH, HEIGHT, MARGIN, NODE_RADIUS, BACKGROUND_COLOR, OUTLINE_COLOR, ICON_PATH, NODE_FONT_SIZE, GLOBAL_FONT_FILE, GLOBAL_FONT_FALLBACKS, GLOBAL_FONT_FAMILY, EDGE_COLOR, EDGE_WIDTH, ISOLATED_COLOR, RING_WIDTH
 

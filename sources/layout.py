@@ -1,7 +1,7 @@
 #Projet : Résistance
-#Auteurs : Timothé CORMIER
+#Auteurs : Timothé CORMIER, Louison GOULARD
 
-import math
+import math, random
 
 
 def circle_layout(patient_ids, width, height, margin=60):
@@ -19,3 +19,44 @@ def circle_layout(patient_ids, width, height, margin=60):
         y = centre[1] + radius * math.sin(angle)
         patient_positions[patient_id] = (round(x), round(y))
     return patient_positions
+
+def spring_layout(patient_ids, contacts, width, height, margin=60, iterations=200, seed=0):
+    ids = sorted(patient_ids)
+    if not ids:
+        return {}
+    centre = (round(width/2), round(height/2))
+    if len(ids) == 1:
+        return {ids[0]: centre}
+    rng = random.Random(seed)
+    left, right, top, bottom = margin, width - margin, margin, height - margin
+    patient_positions = {}
+    for patient_id in ids:
+        x = rng.uniform(left, right)
+        y = rng.uniform(top, bottom)
+        patient_positions[patient_id] = [x, y]
+    area = (right - left) * (bottom - top)
+    n = len(ids)
+    k = math.sqrt(area / n)
+    t0 = width / 10
+    for step in range(iterations):
+        t = t0 * (1 - step / iterations)
+        displacement = {patient_id: [0, 0] for patient_id in ids}
+        for i in range(n):
+            for j in range(i + 1, n):
+                a = ids[i]
+                b = ids[j]
+                dx = patient_positions[a][0] - patient_positions[b][0]
+                dy = patient_positions[a][1] - patient_positions[b][1]
+                distance = max(math.hypot(dx, dy), 0.01)
+                force = k * k / distance
+                displacement[a][0] += dx /distance * force
+                displacement[a][1] += dy / distance * force
+        for patient_id in ids:
+            length = math.hypot(displacement[patient_id][0], displacement[patient_id][1])
+            if length > 0:
+                move = min(length, t)
+                patient_positions[patient_id][0] += displacement[patient_id][0] / length * move
+                patient_positions[patient_id][1] += displacement[patient_id][1] / length * move
+            patient_positions[patient_id][0] = max(left, min(right, x))
+            patient_positions[patient_id][1] = max(top, min(bottom, y))
+    return {patient_id: (round(patient_positions[patient_id][0]), round(patient_positions[patient_id][1])) for patient_id in ids}
