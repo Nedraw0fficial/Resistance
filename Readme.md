@@ -29,6 +29,11 @@ python -m unittest discover -s test
 
 ...
 
+## Crédits
+
+- Polices :
+`data/assets/FONTS.md`
+
 ## Licence
 
 Code sous licence GPL v3 ou ultérieure (GPL v3+). Textes sous licence Creative Commons BY-SA.

@@ -1,11 +1,11 @@
 # FONTS CREDITS
 
 - SketchMe
-Auteur : font-labs.com
+Auteur : fonts-lab.com
 License : Creative Commons (by) Attribution
 https://www.fontspace.com/sketch-me-font-f12513
 
 - EpundaSlab
-Auteur : Simon Atzbachn, Typofactur
+Auteur : Simon Atzbach, Typofactur
 License : SIL Open Font License (OFL)
 https://www.fontspace.com/epunda-slab-font-f172050
