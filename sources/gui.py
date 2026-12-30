@@ -51,6 +51,7 @@ def main():
     canvas.pack()
     ward = scenario.build_ward(seed=0)
     simulation = Simulation(ward, seed=0)
+    simulation.isolate(7)
     draw_ward(canvas, simulation, font)
 
     root.mainloop()
