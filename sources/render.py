@@ -4,15 +4,15 @@
 from PIL import Image, ImageDraw, ImageFont
 import functools
 import math
-from settings import SUPERSAMPLE, GLOBAL_FONT_FILE, BACKGROUND_COLOR, NODE_RADIUS, OUTLINE_COLOR, ISOLATED_COLOR, EDGE_COLOR, EDGE_WIDTH, ISOLATED_DASH, ISOLATED_GAP
-from appearance import node_color
+from settings import SUPERSAMPLE, GLOBAL_FONT_FILE, BACKGROUND_COLOR, NODE_RADIUS, OUTLINE_COLOR, ISOLATED_COLOR, EDGE_COLOR, EDGE_WIDTH, ISOLATED_DASH, ISOLATED_GAP, NODE_FONT_SIZE
+from appearance import node_color, label_color
 
 @functools.lru_cache(maxsize=None)
 def cache_font(size):
     return ImageFont.truetype(str(GLOBAL_FONT_FILE), size)
 
 def load_font(size):
-    return cache_font(round(size))
+    return cache_font(max(1, round(size)))
 
 def to_pixels(position, view, supersample):
     sx, sy = view.world_to_screen(position[0], position[1])
@@ -57,6 +57,7 @@ def render_ward(simulation, positions, view, width, height, supersample=SUPERSAM
         sx, sy = to_pixels(positions[patient_id], view, supersample)
         r = NODE_RADIUS * view.zoom * supersample
         draw.ellipse((sx - r, sy - r, sx + r, sy + r), fill=node_color(patient), width=2 * supersample, outline=(OUTLINE_COLOR if not patient.isolated else ISOLATED_COLOR))
+        draw.text((sx, sy), str(patient_id), fill=label_color(patient), font=load_font(NODE_FONT_SIZE * view.zoom * supersample), anchor="mm")
 
     image = image.resize((width, height), Image.Resampling.LANCZOS)
     return image

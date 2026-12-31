@@ -14,7 +14,7 @@ MONOTONE_FONT_FILE = Path(__file__).resolve().parent.parent / "data" / "assets" 
 #
 #
 
-NODE_FONT_SIZE = 13
+NODE_FONT_SIZE = 17
 
 WIDTH = 1280
 HEIGHT = 720
