@@ -12,8 +12,8 @@ sys.path.insert(0, str(ROOT / "sources"))
 from PIL import Image, ImageColor, ImageChops
 
 from patient import HEALTHY, INFECTED_SENSITIVE, INFECTED_RESISTANT, RECOVERED
-from render import to_pixels, dash_segments, render_ward, load_font
-from settings import BACKGROUND_COLOR, UNKNOWN_COLOR, STATE_COLORS, EDGE_COLOR, NODE_RADIUS, ISOLATED_COLOR
+from render import to_pixels, dash_segments, render_ward, load_font, fit_font_size
+from settings import NODE_FONT_SIZE, TEXT_COLOR, BACKGROUND_COLOR, UNKNOWN_COLOR, STATE_COLORS, EDGE_COLOR, NODE_RADIUS, ISOLATED_COLOR
 from simulation import Simulation
 from view import View
 from ward import Ward
@@ -104,7 +104,49 @@ class TestLoadFont(unittest.TestCase):
         self.assertIs(load_font(13.2), load_font(13))
 
 
+class TestFitFontSize(unittest.TestCase):
+
+    def test_short_text_keeps_the_base_size(self):
+        self.assertEqual(fit_font_size("7", 1000, 17), 17)
+
+    def test_long_text_is_shrunk_to_fit(self):
+        size = fit_font_size("1234", 30, 17)
+        self.assertLess(size, 17)
+        self.assertLessEqual(load_font(size).getlength("1234"), 30 + 2)
+
+    def test_more_digits_never_give_a_bigger_font(self):
+        sizes = [fit_font_size("1" * count, 30, 17) for count in range(1, 6)]
+        self.assertEqual(sizes, sorted(sizes, reverse=True))
+
+    def test_size_scales_with_the_available_width(self):
+        self.assertGreater(fit_font_size("123", 60, 40), fit_font_size("123", 30, 40))
+
+
 class TestRenderWard(unittest.TestCase):
+
+    def test_long_ids_stay_inside_the_disc(self):
+        simulation = Simulation(Ward(), seed=0)
+        simulation.ward.add_patient(1234)
+        zoom = 3.0
+        image = render_ward(simulation, {1234: (100, 100)}, View(zoom=zoom), 600, 600)
+        centre = (300, 300)
+        radius = NODE_RADIUS * zoom
+        dark = rgb(TEXT_COLOR)
+        text_pixels = 0
+        for x in range(600):
+            for y in range(600):
+                if math.dist((x, y), centre) > radius + 2:
+                    self.assertTrue(close(image.getpixel((x, y)), rgb(BACKGROUND_COLOR), 8))
+                elif close(image.getpixel((x, y)), dark, 40):
+                    text_pixels += 1
+        self.assertGreater(text_pixels, 50)
+
+    def test_text_is_drawn_in_the_disc(self):
+        simulation = Simulation(Ward(), seed=0)
+        simulation.ward.add_patient(7)
+        image = render_ward(simulation, {7: (100, 100)}, View(zoom=3.0), 600, 600)
+        dark = [1 for x in range(260, 340) for y in range(260, 340) if close(image.getpixel((x, y)), rgb(TEXT_COLOR), 40)]
+        self.assertGreater(len(dark), 50)
 
     def test_size_and_mode_are_the_requested_ones(self):
         image = render(make_simulation(), width=600, height=200)
@@ -130,7 +172,7 @@ class TestRenderWard(unittest.TestCase):
         simulation = make_simulation()
         simulation.ward.patients[1].infect()
         image = render(simulation)
-        self.assertEqual(image.getpixel((100, 100)), rgb(UNKNOWN_COLOR))
+        self.assertEqual(image.getpixel((100, 116)), rgb(UNKNOWN_COLOR))
 
     def test_hidden_infection_is_not_revealed(self):
         healthy = make_simulation()
@@ -147,16 +189,16 @@ class TestRenderWard(unittest.TestCase):
         simulation.ward.patients[2].infect(resistant=True)
         simulation.ward.patients[2].detected = True
         image = render(simulation)
-        self.assertEqual(image.getpixel((100, 100)), rgb(STATE_COLORS[INFECTED_SENSITIVE]))
-        self.assertEqual(image.getpixel((300, 100)), rgb(STATE_COLORS[INFECTED_RESISTANT]))
-        self.assertEqual(image.getpixel((500, 100)), rgb(UNKNOWN_COLOR))
+        self.assertEqual(image.getpixel((100, 116)), rgb(STATE_COLORS[INFECTED_SENSITIVE]))
+        self.assertEqual(image.getpixel((300, 116)), rgb(STATE_COLORS[INFECTED_RESISTANT]))
+        self.assertEqual(image.getpixel((500, 116)), rgb(UNKNOWN_COLOR))
 
     def test_recovered_patient_is_visible_without_detection(self):
         simulation = make_simulation()
         simulation.ward.patients[3].infect()
         simulation.ward.patients[3].recover()
         image = render(simulation)
-        self.assertEqual(image.getpixel((500, 100)), rgb(STATE_COLORS[RECOVERED]))
+        self.assertEqual(image.getpixel((500, 116)), rgb(STATE_COLORS[RECOVERED]))
 
     def test_contact_is_drawn_between_patients(self):
         image = render(make_simulation())
@@ -185,7 +227,7 @@ class TestRenderWard(unittest.TestCase):
     def test_offset_moves_the_drawing(self):
         simulation = make_simulation(1)
         image = render_ward(simulation, {1: (100, 100)}, View(offset_x=50.0, offset_y=20.0), 300, 200)
-        self.assertEqual(image.getpixel((150, 120)), rgb(UNKNOWN_COLOR))
+        self.assertEqual(image.getpixel((150, 136)), rgb(UNKNOWN_COLOR))
         self.assertEqual(image.getpixel((100, 100)), rgb(BACKGROUND_COLOR))
 
     def test_far_away_patients_do_not_crash(self):

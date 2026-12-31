@@ -14,6 +14,12 @@ def cache_font(size):
 def load_font(size):
     return cache_font(max(1, round(size)))
 
+def fit_font_size(text, max_width, base_size):
+    length = load_font(base_size).getlength(text)
+    if length <= max_width:
+        return base_size
+    return base_size * max_width / length
+
 def to_pixels(position, view, supersample):
     sx, sy = view.world_to_screen(position[0], position[1])
     return (sx * supersample, sy * supersample)
@@ -57,7 +63,7 @@ def render_ward(simulation, positions, view, width, height, supersample=SUPERSAM
         sx, sy = to_pixels(positions[patient_id], view, supersample)
         r = NODE_RADIUS * view.zoom * supersample
         draw.ellipse((sx - r, sy - r, sx + r, sy + r), fill=node_color(patient), width=2 * supersample, outline=(OUTLINE_COLOR if not patient.isolated else ISOLATED_COLOR))
-        draw.text((sx, sy), str(patient_id), fill=label_color(patient), font=load_font(NODE_FONT_SIZE * view.zoom * supersample), anchor="mm")
+        draw.text((sx, sy), str(patient_id), fill=label_color(patient), font=load_font(fit_font_size(str(patient_id), 2 * NODE_RADIUS * view.zoom * supersample, NODE_FONT_SIZE * view.zoom * supersample)), anchor="mm")
 
     image = image.resize((width, height), Image.Resampling.LANCZOS)
     return image
