@@ -7,10 +7,12 @@ import math
 from settings import SUPERSAMPLE, GLOBAL_FONT_FILE, BACKGROUND_COLOR, NODE_RADIUS, OUTLINE_COLOR, ISOLATED_COLOR, EDGE_COLOR, EDGE_WIDTH, ISOLATED_DASH, ISOLATED_GAP
 from appearance import node_color
 
-
 @functools.lru_cache(maxsize=None)
+def cache_font(size):
+    return ImageFont.truetype(str(GLOBAL_FONT_FILE), size)
+
 def load_font(size):
-    return ImageFont.truetype(str(GLOBAL_FONT_FILE), round(size))
+    return cache_font(round(size))
 
 def to_pixels(position, view, supersample):
     sx, sy = view.world_to_screen(position[0], position[1])
@@ -47,9 +49,9 @@ def render_ward(simulation, positions, view, width, height, supersample=SUPERSAM
                     cPos = to_pixels(positions[contact_id], view, supersample)
                     if patients[patient_id].isolated or patients[contact_id].isolated:
                         for a, b in dash_segments(pPos, cPos, ISOLATED_DASH * view.zoom * supersample, ISOLATED_GAP * view.zoom * supersample):
-                            draw.line([a, b], fill=ISOLATED_COLOR, width=min(4,round(EDGE_WIDTH * view.zoom * supersample /2)))
+                            draw.line([a, b], fill=ISOLATED_COLOR, width=max(1,round(EDGE_WIDTH * view.zoom * supersample /2)))
                     else:
-                        draw.line([pPos, cPos], fill=EDGE_COLOR, width=min(4, round(EDGE_WIDTH * view.zoom * supersample)))
+                        draw.line([pPos, cPos], fill=EDGE_COLOR, width=max(1, round(EDGE_WIDTH * view.zoom * supersample)))
     for patient_id in sorted(patients):
         patient = patients[patient_id]
         sx, sy = to_pixels(positions[patient_id], view, supersample)
