@@ -2,56 +2,56 @@
 #Auteurs : Timothé CORMIER, Louison GOULARD
 
 import tkinter as tk
-import tkinter.font as tkfont
+from PIL import ImageTk
+from view import fit_view
+from render import render_ward
 import scenario
-from fonts import load_font_file, choose_family
 from simulation import Simulation
 from layout import spring_layout
-from appearance import node_color, label_color
-from settings import WIDTH, HEIGHT, MARGIN, NODE_RADIUS, BACKGROUND_COLOR, OUTLINE_COLOR, ICON_PATH, NODE_FONT_SIZE, GLOBAL_FONT_FILE, GLOBAL_FONT_FALLBACKS, GLOBAL_FONT_FAMILY, EDGE_COLOR, EDGE_WIDTH, ISOLATED_COLOR, RING_WIDTH
+from settings import WIDTH, HEIGHT, MARGIN, ICON_PATH
 
 
-def draw_ward(canvas, simulation, font_used, positions):
-    canvas.delete("all")
-    patients = simulation.ward.patients
-    for patient_id in sorted(patients):
-        for contact_id in simulation.ward.get_contacts(patient_id):
-            if contact_id > patient_id:
-                x1, y1 = positions[patient_id]
-                x2, y2 = positions[contact_id]
-                if patients[patient_id].isolated or patients[contact_id].isolated:
-                    canvas.create_line(x1, y1, x2, y2, fill=ISOLATED_COLOR, width=EDGE_WIDTH/2, dash=(255, 2))
-                else:
-                    canvas.create_line(x1, y1, x2, y2, fill=EDGE_COLOR, width=EDGE_WIDTH)
-    for patient_id in sorted(patients):
-        patient = patients[patient_id]
-        x, y = positions[patient_id]
-        if patient.isolated:
-            canvas.create_oval(x - (NODE_RADIUS + RING_WIDTH), y - (NODE_RADIUS + RING_WIDTH), x + (NODE_RADIUS + RING_WIDTH), y + (NODE_RADIUS + RING_WIDTH), fill=ISOLATED_COLOR)
-        canvas.create_oval(x - NODE_RADIUS, y - NODE_RADIUS, x + NODE_RADIUS, y + NODE_RADIUS, fill=node_color(patient), outline=OUTLINE_COLOR, width=(2 if not patient.isolated else 0))
-        canvas.create_text(x, y, text=str(patient_id), fill=label_color(patient), font=font_used)
+def show_image(label, image):
+    photo = ImageTk.PhotoImage(image)
+    label.configure(image=photo)
+    label.photo = photo
 
 
 def main():
-    load_font_file(GLOBAL_FONT_FILE)
 
     root = tk.Tk()
     root.title("Résistance")
+    root.geometry(f"{WIDTH}x{HEIGHT}")
+    root.minsize(400, 300)
     try:
         root.iconbitmap(ICON_PATH)
     except tk.TclError:
         pass
 
-    family = choose_family(GLOBAL_FONT_FAMILY, GLOBAL_FONT_FALLBACKS, tkfont.families())
-    font = (family, NODE_FONT_SIZE)
-
-    canvas = tk.Canvas(root, height=HEIGHT, width=WIDTH, background=BACKGROUND_COLOR)
-    canvas.pack()
     ward = scenario.build_ward(seed=0)
     simulation = Simulation(ward, seed=0)
-
     positions = spring_layout(simulation.ward.patients, simulation.ward.contacts, WIDTH, HEIGHT, MARGIN)
-    draw_ward(canvas, simulation, font, positions)
+    simulation.isolate(7)
+    label = tk.Label(root, borderwidth=0)
+    label.place(x=0, y=0, relwidth=1, relheight=1)
+
+    def redraw():
+        width = label.winfo_width()
+        height = label.winfo_height()
+        if width < 2 or height < 2:
+            return
+        view = fit_view(positions, width, height, MARGIN)
+        show_image(label, render_ward(simulation, positions, view, width, height))
+
+    pending = None
+    def on_resize(event):
+        nonlocal pending
+        if pending is not None:
+            root.after_cancel(pending)
+        pending = root.after(60, redraw)
+
+    label.bind("<Configure>", on_resize)
+
 
     root.mainloop()
 
