@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "sources"))
 import scenario
 from layout import spring_layout
 from settings import MIN_ZOOM, MAX_ZOOM
-from view import View, fit_view
+from view import View, fit_view, wheel_factor
 
 
 class TestViewBasics(unittest.TestCase):
@@ -189,6 +189,61 @@ class TestFitView(unittest.TestCase):
 
     def test_returns_a_view(self):
         self.assertIsInstance(fit_view({1: (1, 1), 2: (2, 2)}, 900, 600, 60), View)
+
+
+class TestWheelFactor(unittest.TestCase):
+
+    def test_wheel_up_zooms_in(self):
+        self.assertGreater(wheel_factor(delta=120), 1.0)
+
+    def test_wheel_down_zooms_out(self):
+        self.assertLess(wheel_factor(delta=-120), 1.0)
+
+    def test_linux_buttons(self):
+        self.assertGreater(wheel_factor(button=4), 1.0)
+        self.assertLess(wheel_factor(button=5), 1.0)
+
+    def test_all_systems_agree(self):
+        self.assertEqual(wheel_factor(delta=120), wheel_factor(button=4))
+        self.assertEqual(wheel_factor(delta=-120), wheel_factor(button=5))
+
+    def test_only_the_direction_counts(self):
+        self.assertEqual(wheel_factor(delta=1), wheel_factor(delta=120))
+        self.assertEqual(wheel_factor(delta=-1), wheel_factor(delta=-360))
+
+    def test_down_is_the_inverse_of_up(self):
+        self.assertAlmostEqual(wheel_factor(delta=120) * wheel_factor(delta=-120), 1.0)
+
+    def test_no_movement_changes_nothing(self):
+        self.assertEqual(wheel_factor(), 1.0)
+        self.assertEqual(wheel_factor(delta=0, button=0), 1.0)
+        self.assertEqual(wheel_factor(button=1), 1.0)
+        self.assertEqual(wheel_factor(button=3), 1.0)
+
+    def test_a_notch_up_then_down_keeps_the_view(self):
+        view = View()
+        view.zoom_at(wheel_factor(delta=120), 300, 200)
+        view.zoom_at(wheel_factor(delta=-120), 300, 200)
+        self.assertAlmostEqual(view.zoom, 1.0)
+        self.assertAlmostEqual(view.offset_x, 0.0)
+        self.assertAlmostEqual(view.offset_y, 0.0)
+
+    def test_cursor_point_stays_fixed_while_zooming_with_the_wheel(self):
+        view = View(zoom=1.3, offset_x=40.0, offset_y=-25.0)
+        world = view.screen_to_world(500, 250)
+        for _ in range(3):
+            view.zoom_at(wheel_factor(delta=120), 500, 250)
+        self.assertAlmostEqual(view.world_to_screen(*world)[0], 500)
+        self.assertAlmostEqual(view.world_to_screen(*world)[1], 250)
+
+    def test_zoom_stays_within_limits_after_many_notches(self):
+        view = View()
+        for _ in range(100):
+            view.zoom_at(wheel_factor(delta=120), 10, 10)
+        self.assertEqual(view.zoom, MAX_ZOOM)
+        for _ in range(200):
+            view.zoom_at(wheel_factor(delta=-120), 10, 10)
+        self.assertEqual(view.zoom, MIN_ZOOM)
 
 
 if __name__ == "__main__":

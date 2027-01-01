@@ -62,7 +62,7 @@ def render_ward(simulation, positions, view, width, height, supersample=SUPERSAM
         patient = patients[patient_id]
         sx, sy = to_pixels(positions[patient_id], view, supersample)
         r = NODE_RADIUS * view.zoom * supersample
-        draw.ellipse((sx - r, sy - r, sx + r, sy + r), fill=node_color(patient), width=(max(4, 2 * supersample)), outline=(OUTLINE_COLOR if not patient.isolated else ISOLATED_COLOR))
+        draw.ellipse((sx - r, sy - r, sx + r, sy + r), fill=node_color(patient), width=(max(1, round(2 * supersample * 1.5))), outline=(OUTLINE_COLOR if not patient.isolated else ISOLATED_COLOR))
         draw.text((sx, sy), str(patient_id), fill=label_color(patient), font=load_font(fit_font_size(str(patient_id), 2 * NODE_RADIUS * view.zoom * supersample, NODE_FONT_SIZE * view.zoom * supersample)), anchor="mm")
 
     image = image.resize((width, height), Image.Resampling.LANCZOS)

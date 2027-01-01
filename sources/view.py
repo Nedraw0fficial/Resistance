@@ -57,11 +57,8 @@ def fit_view(positions, width, height, margin):
     return View(zoom, offset_x, offset_y)
 
 def wheel_factor(delta=0, button=0):
-    zoom_step = ZOOM_STEP
     if delta > 0 or button == 4:
-        zoom_step *= 1.2
-        return zoom_step
+        return ZOOM_STEP
     if delta < 0 or button == 5:
-        zoom_step *= 1.2
-        return 1 / zoom_step
+        return 1 / ZOOM_STEP
     return 1.0
