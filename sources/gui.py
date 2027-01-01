@@ -8,13 +8,13 @@ from render import render_ward
 import scenario
 from simulation import Simulation
 from layout import spring_layout
-from settings import WIDTH, HEIGHT, MARGIN, ICON_PATH
+from settings import WIDTH, HEIGHT, MARGIN, ICON_PATH, SUPERSAMPLE, BACKGROUND_COLOR
 
 
-def show_image(label, image):
+def show_image(canvas, item, image):
     photo = ImageTk.PhotoImage(image)
-    label.configure(image=photo)
-    label.photo = photo
+    canvas.itemconfigure(item, image=photo)
+    canvas.photo = photo
 
 
 def main():
@@ -23,6 +23,7 @@ def main():
     root.title("Résistance")
     root.geometry(f"{WIDTH}x{HEIGHT}")
     root.minsize(400, 300)
+    root.configure(background=BACKGROUND_COLOR)
     try:
         root.iconbitmap(ICON_PATH)
     except tk.TclError:
@@ -32,25 +33,56 @@ def main():
     simulation = Simulation(ward, seed=0)
     positions = spring_layout(simulation.ward.patients, simulation.ward.contacts, WIDTH, HEIGHT, MARGIN)
     simulation.isolate(7)
-    label = tk.Label(root, borderwidth=0)
-    label.place(x=0, y=0, relwidth=1, relheight=1)
+    canvas = tk.Canvas(root, highlightthickness=0, borderwidth=0, background=BACKGROUND_COLOR)
+    canvas.pack(fill="both", expand=True)
+    item = canvas.create_image(0, 0, anchor="nw")
 
-    def redraw():
-        width = label.winfo_width()
-        height = label.winfo_height()
+    view = None
+    auto_fit = True
+
+    def redraw(quality=SUPERSAMPLE):
+        nonlocal view
+        width = canvas.winfo_width()
+        height = canvas.winfo_height()
         if width < 2 or height < 2:
             return
-        view = fit_view(positions, width, height, MARGIN)
-        show_image(label, render_ward(simulation, positions, view, width, height))
+        if view is None or auto_fit:
+            view = fit_view(positions, width, height, MARGIN)
+        show_image(canvas, item, render_ward(simulation, positions, view, width, height, quality))
+
+    start = [0, 0]
+
+    def on_press(event):
+        start[0] = event.x_root
+        start[1] = event.y_root
+
+    def on_drag(event):
+        canvas.coords(item, event.x_root - start[0], event.y_root - start[1])
+
+    def on_release(event):
+        nonlocal auto_fit
+        dx = event.x_root - start[0]
+        dy = event.y_root - start[1]
+        if dx == 0 and dy == 0:
+            return
+        auto_fit = False
+        view.pan(dx, dy)
+        redraw()
+        canvas.coords(item, 0, 0)
+
+    canvas.bind("<ButtonPress-1>", on_press)
+    canvas.bind("<B1-Motion>", on_drag)
+    canvas.bind("<ButtonRelease-1>", on_release)
 
     pending = None
+
     def on_resize(event):
         nonlocal pending
         if pending is not None:
             root.after_cancel(pending)
         pending = root.after(60, redraw)
 
-    label.bind("<Configure>", on_resize)
+    canvas.bind("<Configure>", on_resize)
 
 
     root.mainloop()
