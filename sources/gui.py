@@ -51,22 +51,23 @@ def main():
         show_image(canvas, item, render_ward(simulation, positions, view, width, height, quality))
 
     start = [0, 0]
+    offset = [0, 0]
 
     def on_press(event):
         start[0] = event.x_root
         start[1] = event.y_root
 
     def on_drag(event):
-        canvas.coords(item, event.x_root - start[0], event.y_root - start[1])
-
+        offset[0] = event.x_root - start[0]
+        offset[1] = event.y_root - start[1]
+        canvas.coords(item, offset[0], offset[1])
+    
     def on_release(event):
         nonlocal auto_fit
-        dx = event.x_root - start[0]
-        dy = event.y_root - start[1]
-        if dx == 0 and dy == 0:
+        if offset[0] == 0 and offset[1] == 0:
             return
         auto_fit = False
-        view.pan(dx, dy)
+        view.pan(offset[0], offset[1])
         redraw()
         canvas.coords(item, 0, 0)
 
