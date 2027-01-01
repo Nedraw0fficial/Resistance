@@ -1,7 +1,7 @@
 #Projet : Résistance
 #Auteurs : Louison GOULARD
 
-from settings import MIN_ZOOM, MAX_ZOOM
+from settings import MIN_ZOOM, MAX_ZOOM, ZOOM_STEP
 
 
 class View:
@@ -55,3 +55,13 @@ def fit_view(positions, width, height, margin):
     offset_x = width / 2 - center_x * zoom
     offset_y = height / 2 - center_y * zoom
     return View(zoom, offset_x, offset_y)
+
+def wheel_factor(delta=0, button=0):
+    zoom_step = ZOOM_STEP
+    if delta > 0 or button == 4:
+        zoom_step *= 1.2
+        return zoom_step
+    if delta < 0 or button == 5:
+        zoom_step *= 1.2
+        return 1 / zoom_step
+    return 1.0

@@ -9,6 +9,7 @@ import scenario
 from simulation import Simulation
 from layout import spring_layout
 from settings import WIDTH, HEIGHT, MARGIN, ICON_PATH, SUPERSAMPLE, BACKGROUND_COLOR
+from view import wheel_factor
 
 
 def show_image(canvas, item, image):
@@ -56,6 +57,8 @@ def main():
     def on_press(event):
         start[0] = event.x_root
         start[1] = event.y_root
+        offset[0] = 0
+        offset[1] = 0
 
     def on_drag(event):
         offset[0] = event.x_root - start[0]
@@ -74,6 +77,36 @@ def main():
     canvas.bind("<ButtonPress-1>", on_press)
     canvas.bind("<B1-Motion>", on_drag)
     canvas.bind("<ButtonRelease-1>", on_release)
+
+    zoom_job = None
+    sharp_job = None
+
+    def draw_zoom():
+        nonlocal zoom_job
+        zoom_job = None
+        redraw(1)
+
+    def draw_sharp():
+        nonlocal sharp_job
+        sharp_job = None
+        redraw()
+
+    def on_wheel(event):
+        nonlocal auto_fit, zoom_job, sharp_job
+        factor = wheel_factor(getattr(event, "delta", 0), getattr(event, "num", 0))
+        if factor == 1.0:
+            return
+        auto_fit = False
+        view.zoom_at(factor, event.x, event.y)
+        if zoom_job is None:
+            zoom_job = root.after_idle(draw_zoom)
+        if sharp_job is not None:
+            root.after_cancel(sharp_job)
+        sharp_job = root.after(200, draw_sharp)
+
+    canvas.bind("<MouseWheel>", on_wheel)
+    canvas.bind("<Button-4>", on_wheel)
+    canvas.bind("<Button-5>", on_wheel)
 
     pending = None
 
